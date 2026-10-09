@@ -225,6 +225,10 @@ model StoreSettings {
   legalCuit             String?
   legalAddress          String?
   showReturnsNotice     Boolean  @default(true)
+
+  // Announcement bar (rotating messages above the header)
+  announcementBarEnabled  Boolean @default(false)
+  announcementBarMessages String? @db.Text
 }
 
 model Coupon {

@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 
 import { useAuthStore } from "@/store/useAuthStore";
-import { Plus, Trash2, Edit2, CheckCircle2, XCircle, Save, Percent, DollarSign, Tag, Monitor, Image as ImageIcon, Loader2, Coins, Gift, Settings2, Sparkles, Truck, Instagram, Facebook, Twitter, Mail, Send, ExternalLink, Users } from "lucide-react";
+import { Plus, Trash2, Edit2, CheckCircle2, XCircle, Save, Percent, DollarSign, Tag, Monitor, Image as ImageIcon, Loader2, Coins, Gift, Settings2, Sparkles, Truck, Instagram, Facebook, Twitter, Mail, Send, ExternalLink, Users, Megaphone } from "lucide-react";
 import { TikTokIcon } from "@/components/icons/TikTokIcon";
 
 export default function MarketingPage() {
@@ -18,7 +18,9 @@ export default function MarketingPage() {
         bankTransferDiscount: 15,
         pointsEnabled: false,
         pointsRatio: 0.01,
-        maintenanceMode: false
+        maintenanceMode: false,
+        announcementBarEnabled: false,
+        announcementBarMessages: [""] as string[]
     });
     const [isSavingSettings, setIsSavingSettings] = useState(false);
 
@@ -128,13 +130,25 @@ export default function MarketingPage() {
             const res = await fetch("/api/settings");
             const data = await res.json();
             if (data && !data.error) {
+                let announcementBarMessages: string[] = [];
+                if (typeof data.announcementBarMessages === "string" && data.announcementBarMessages.trim()) {
+                    try {
+                        const parsed = JSON.parse(data.announcementBarMessages);
+                        if (Array.isArray(parsed)) announcementBarMessages = parsed;
+                    } catch {
+                        // ignore malformed JSON
+                    }
+                }
+
                 setSettings({
                     freeShippingThreshold: data.freeShippingThreshold || 0,
                     freeShippingEnabled: data.freeShippingEnabled !== false,
                     bankTransferDiscount: data.bankTransferDiscount || 15,
                     pointsEnabled: data.pointsEnabled || false,
                     pointsRatio: data.pointsRatio || 0.01,
-                    maintenanceMode: data.maintenanceMode || false
+                    maintenanceMode: data.maintenanceMode || false,
+                    announcementBarEnabled: data.announcementBarEnabled || false,
+                    announcementBarMessages: announcementBarMessages.length > 0 ? announcementBarMessages : [""]
                 });
             }
         } catch (error) {
@@ -479,7 +493,59 @@ export default function MarketingPage() {
 
                             <hr className="border-slate-200" />
 
-
+                            <div className="space-y-4">
+                                <div className="flex items-center justify-between gap-4">
+                                    <div>
+                                        <h2 className="text-slate-900 text-lg font-medium tracking-tight mb-1 flex items-center gap-2">
+                                            <Megaphone className="h-5 w-5 text-primary" /> Barra de Anuncios
+                                        </h2>
+                                        <p className="text-[12px] text-slate-600">Mensajes rotativos arriba de todo, en todas las páginas del sitio.</p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => setSettings({ ...settings, announcementBarEnabled: !settings.announcementBarEnabled })}
+                                        className={`relative w-12 h-7 rounded-full transition-colors shrink-0 ${settings.announcementBarEnabled ? "bg-primary" : "bg-slate-300"}`}
+                                    >
+                                        <span className={`absolute top-1 left-1 w-5 h-5 bg-white rounded-full shadow-sm transition-transform ${settings.announcementBarEnabled ? "translate-x-5" : "translate-x-0"}`} />
+                                    </button>
+                                </div>
+                                <div className={`space-y-3 transition-opacity ${!settings.announcementBarEnabled ? "opacity-40 pointer-events-none" : ""}`}>
+                                    {settings.announcementBarMessages.map((msg, idx) => (
+                                        <div key={idx} className="flex items-center gap-2">
+                                            <input
+                                                type="text"
+                                                value={msg}
+                                                onChange={(e) => {
+                                                    const next = [...settings.announcementBarMessages];
+                                                    next[idx] = e.target.value;
+                                                    setSettings({ ...settings, announcementBarMessages: next });
+                                                }}
+                                                placeholder={`Mensaje ${idx + 1} (ej: Envío gratis desde $X a todo el país 🚚)`}
+                                                className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-[13px] text-slate-900 focus:outline-none focus:border-primary transition-colors"
+                                            />
+                                            {settings.announcementBarMessages.length > 1 && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        const next = settings.announcementBarMessages.filter((_, i) => i !== idx);
+                                                        setSettings({ ...settings, announcementBarMessages: next });
+                                                    }}
+                                                    className="p-3 text-red-700/60 hover:text-red-700 hover:bg-red-500/5 rounded-xl transition-colors"
+                                                >
+                                                    <Trash2 className="h-4 w-4" />
+                                                </button>
+                                            )}
+                                        </div>
+                                    ))}
+                                    <button
+                                        type="button"
+                                        onClick={() => setSettings({ ...settings, announcementBarMessages: [...settings.announcementBarMessages, ""] })}
+                                        className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-primary hover:text-primary-dark transition-colors"
+                                    >
+                                        <Plus className="h-3.5 w-3.5" /> Agregar mensaje
+                                    </button>
+                                </div>
+                            </div>
 
                             <hr className="border-slate-200" />
 

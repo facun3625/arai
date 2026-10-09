@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Montserrat } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
+import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Footer } from "@/components/layout/Footer";
 import { AIChatButton } from "@/components/chat/AIChatButton";
 import { WhatsAppButton } from "@/components/common/WhatsAppButton";
@@ -82,6 +83,7 @@ export default function RootLayout({
         <Providers>
           <MaintenanceGuard>
             <SessionSync />
+            <AnnouncementBar />
             <Header />
             <SideCart />
             <main className="min-h-screen bg-white">

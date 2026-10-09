@@ -134,6 +134,12 @@ export async function POST(request: Request) {
             ...(body.legalCuit !== undefined && { legalCuit: parseStr(body.legalCuit) }),
             ...(body.legalAddress !== undefined && { legalAddress: parseStr(body.legalAddress) }),
             ...(body.showReturnsNotice !== undefined && { showReturnsNotice: !!body.showReturnsNotice }),
+            ...(body.announcementBarEnabled !== undefined && { announcementBarEnabled: !!body.announcementBarEnabled }),
+            ...(body.announcementBarMessages !== undefined && {
+                announcementBarMessages: Array.isArray(body.announcementBarMessages)
+                    ? JSON.stringify(body.announcementBarMessages.filter((m: any) => typeof m === "string" && m.trim().length > 0))
+                    : parseStr(body.announcementBarMessages)
+            }),
         };
 
         // Remove undefined keys to avoid Prisma errors
