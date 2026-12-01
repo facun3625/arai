@@ -33,7 +33,7 @@ export const AbandonedCartTemplate = ({ customerName, items, total }: AbandonedC
                 <Container style={container}>
                     <Section style={logoContainer}>
                         <Img
-                            src="https://yerbamatearai.com.ar/arai_logo.png"
+                            src="https://app.yerbamatearai.com.ar/arai_logo.png"
                             width="120"
                             height="auto"
                             alt="Araí"
@@ -58,7 +58,7 @@ export const AbandonedCartTemplate = ({ customerName, items, total }: AbandonedC
                     </Section>
 
                     <Section style={buttonContainer}>
-                        <Button style={button} href="https://yerbamatearai.com.ar/carrito">
+                        <Button style={button} href="https://app.yerbamatearai.com.ar/carrito">
                             Completar mi compra
                         </Button>
                     </Section>

@@ -45,7 +45,7 @@ export const OrderTemplate = ({
                 <Container style={container}>
                     <Section style={logoContainer}>
                         <Img
-                            src="https://yerbamatearai.com.ar/arai_logo.png"
+                            src="https://app.yerbamatearai.com.ar/arai_logo.png"
                             width="120"
                             height="auto"
                             alt="Araí"

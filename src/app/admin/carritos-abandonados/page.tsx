@@ -112,7 +112,7 @@ export default function AbandonedCartsPage() {
         try { parsedItems = JSON.parse(cart.items || "[]"); } catch { /* ignore */ }
         const itemsList = parsedItems.map((i: any) => `${i.quantity}x ${i.name}`).join(", ");
 
-        const message = `Hola${displayName ? ` ${displayName}` : ""}! Vimos que dejaste ${itemsList ? `(${itemsList}) ` : ""}en tu carrito de Araí Yerba Mate. ¿Te ayudamos a completar tu compra? https://yerbamatearai.com.ar/carrito`;
+        const message = `Hola${displayName ? ` ${displayName}` : ""}! Vimos que dejaste ${itemsList ? `(${itemsList}) ` : ""}en tu carrito de Araí Yerba Mate. ¿Te ayudamos a completar tu compra? https://app.yerbamatearai.com.ar/carrito`;
 
         const cleanPhone = String(cart.phone).replace(/\D/g, "");
         const fullPhone = cleanPhone.startsWith("54") ? cleanPhone : `54${cleanPhone}`;

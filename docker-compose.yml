@@ -24,7 +24,7 @@ services:
       - "3002:3000"
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD}@arai-db:5432/${POSTGRES_DB:-postgres}?schema=public
-      NEXTAUTH_URL: https://yerbamatearai.com.ar
+      NEXTAUTH_URL: https://app.yerbamatearai.com.ar
       NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}

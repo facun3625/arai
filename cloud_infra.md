@@ -58,7 +58,7 @@
 
 | Dominio               | App     | Puerto interno |
 |-----------------------|---------|----------------|
-| yerbamatearai.com.ar  | arai    | 3006           |
+| app.yerbamatearai.com.ar | arai | 3006 |
 | (completar)           | sgo     | ?              |
 | (completar)           | penalva | ?              |
 | (completar)           | ferrer  | ?              |

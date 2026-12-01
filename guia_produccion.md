@@ -7,7 +7,7 @@
 - **App Engine**: Next.js corriendo sobre **PM2** (Gestor de procesos)
 - **Puerto de la App**: `3006` (no usar 3000 — lo usa Profly)
 - **Base de Datos**: PostgreSQL en Docker (`arai-db`, interno — ver sección de IPs)
-- **Proxy Inverso**: Nginx redirige `yerbamatearai.com.ar` → puerto `3006`
+- **Proxy Inverso**: Nginx redirige `app.yerbamatearai.com.ar` → puerto `3006` (el dominio raíz y www redirigen 301 a app.)
 - **Ruta del Proyecto**: `/root/arai/arai`
 
 ---

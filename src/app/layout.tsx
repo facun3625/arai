@@ -22,7 +22,7 @@ export const viewport: Viewport = {
   minimumScale: 1,
 };
 
-const siteUrl = process.env.NEXTAUTH_URL || "https://yerbamatearai.com.ar";
+const siteUrl = process.env.NEXTAUTH_URL || "https://app.yerbamatearai.com.ar";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

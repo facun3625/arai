@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const siteUrl = process.env.NEXTAUTH_URL || "https://yerbamatearai.com.ar";
+const siteUrl = process.env.NEXTAUTH_URL || "https://app.yerbamatearai.com.ar";
 
 export default function robots(): MetadataRoute.Robots {
     return {
