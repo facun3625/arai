@@ -3,11 +3,12 @@
 set -euo pipefail
 cd /root/arai/arai
 
-# 1) Puerto real de la app (el que escucha el proceso de pm2 "arai")
-PID=$(pm2 pid arai)
-PORT=$(ss -ltnp | grep "pid=$PID," | grep -oE ':[0-9]+ ' | head -1 | tr -d ': ')
-[ -z "$PORT" ] && PORT=$(ss -ltnp | grep -oE ':300[0-9]+ .*node' | head -1 | grep -oE '^:[0-9]+' | tr -d ':')
-echo "Puerto de la app: ${PORT:?no se pudo detectar}"
+# 1) Puerto real de la app: el que responde con la tienda de Araí
+PORT=""
+for p in 3006 3002 3000 3001 3003 3004 3005 3007; do
+  if curl -s --max-time 5 "http://localhost:$p/" | grep -qi "ara[ií]"; then PORT=$p; break; fi
+done
+echo ">> Puerto de la app: ${PORT:?no se encontró la app de Araí en ningún puerto}"
 
 # 2) Bloque nginx para el subdominio (el sitio actual del dominio raíz no se toca)
 cat > /etc/nginx/sites-available/arai-app <<EOF
@@ -27,12 +28,15 @@ server {
 }
 EOF
 ln -sf /etc/nginx/sites-available/arai-app /etc/nginx/sites-enabled/arai-app
+echo ">> Configurando nginx"
 nginx -t && systemctl reload nginx
 
 # 3) Certificado SSL
+echo ">> Sacando certificado SSL"
 certbot --nginx -d app.yerbamatearai.com.ar --non-interactive --agree-tos --redirect
 
 # 4) URL base de la app
+echo ">> Actualizando NEXTAUTH_URL"
 cp .env ".env.bak.$(date +%Y%m%d%H%M)"
 if grep -q '^NEXTAUTH_URL=' .env; then
   sed -i 's#^NEXTAUTH_URL=.*#NEXTAUTH_URL="https://app.yerbamatearai.com.ar"#' .env
@@ -40,8 +44,11 @@ else
   echo 'NEXTAUTH_URL="https://app.yerbamatearai.com.ar"' >> .env
 fi
 
-# 5) Deploy
+# 5) Deploy (prisma db push solo agrega lo nuevo; se niega si algo borrara datos)
+echo ">> Deploy"
 git pull origin main
+npx prisma db push --skip-generate
+npx prisma generate
 npm run build
 pm2 restart arai
 
