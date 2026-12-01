@@ -3,19 +3,17 @@
 set -euo pipefail
 cd /root/arai/arai
 
-# 1) Puerto real de la app: el que responde con la tienda de Araí
-PORT=""
-for p in 3006 3002 3000 3001 3003 3004 3005 3007; do
-  if curl -s --max-time 5 "http://localhost:$p/" | grep -qi "ara[ií]"; then PORT=$p; break; fi
-done
-echo ">> Puerto de la app: ${PORT:?no se encontró la app de Araí en ningún puerto}"
+# 1) A dónde manda hoy nginx el dominio actual: el subdominio usa exactamente el mismo destino
+UPSTREAM=$(grep -l "yerbamatearai.com.ar" /etc/nginx/sites-enabled/* | grep -v arai-app \
+  | xargs grep -hoE 'proxy_pass +http://[^;]+' | head -1 | awk '{print $2}' || true)
+echo ">> La tienda corre en: ${UPSTREAM:?no se encontró el proxy_pass del dominio actual en nginx}"
 
 # 2) Bloque nginx para el subdominio (el sitio actual del dominio raíz no se toca)
 cat > /etc/nginx/sites-available/arai-app <<EOF
 server {
     server_name app.yerbamatearai.com.ar;
     location / {
-        proxy_pass http://localhost:$PORT;
+        proxy_pass $UPSTREAM;
         proxy_set_header Host \$host;
         proxy_set_header X-Real-IP \$remote_addr;
         proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
