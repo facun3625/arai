@@ -147,10 +147,10 @@ export function MaintenanceGuard({ children }: { children: React.ReactNode }) {
                         
                         <button 
                             onClick={() => setShowLoginModal(true)}
-                            className="flex items-center gap-2 mx-auto text-[10px] uppercase tracking-[0.2em] text-white/10 hover:text-primary transition-all duration-300"
+                            className="flex items-center gap-2 mx-auto px-5 py-2.5 rounded-xl border border-white/20 bg-white/5 text-[11px] font-bold uppercase tracking-[0.2em] text-white/70 hover:text-white hover:border-primary hover:bg-primary/20 transition-all duration-300"
                         >
-                            <Lock className="h-3 w-3" />
-                            Acceso Staff
+                            <Lock className="h-3.5 w-3.5" />
+                            Ingresar (administradores)
                         </button>
                     </div>
                 </div>
