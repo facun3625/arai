@@ -66,6 +66,20 @@ export async function POST(request: Request) {
             return String(val);
         };
 
+        // Only http(s) links reach the maintenance page; a bare domain gets https:// added.
+        const parseLinkUrl = (val: any) => {
+            if (val === null || val === undefined) return val;
+            const trimmed = String(val).trim();
+            if (!trimmed) return null;
+            const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(trimmed) ? trimmed : `https://${trimmed}`;
+            try {
+                const url = new URL(withScheme);
+                return url.protocol === "http:" || url.protocol === "https:" ? url.toString() : null;
+            } catch {
+                return null;
+            }
+        };
+
         const updateData: any = {
             ...(body.freeShippingThreshold !== undefined && { freeShippingThreshold: parseNum(body.freeShippingThreshold) }),
             ...(body.freeShippingEnabled !== undefined && { freeShippingEnabled: !!body.freeShippingEnabled }),
@@ -112,6 +126,10 @@ export async function POST(request: Request) {
             ...(body.ocaPassword !== undefined && { ocaPassword: parseStr(body.ocaPassword) }),
             ...(body.ocaNroCliente !== undefined && { ocaNroCliente: parseStr(body.ocaNroCliente) }),
             ...(body.maintenanceMode !== undefined && { maintenanceMode: !!body.maintenanceMode }),
+            ...(body.maintenanceTitle !== undefined && { maintenanceTitle: parseStr(body.maintenanceTitle) }),
+            ...(body.maintenanceMessage !== undefined && { maintenanceMessage: parseStr(body.maintenanceMessage) }),
+            ...(body.maintenanceLinkLabel !== undefined && { maintenanceLinkLabel: parseStr(body.maintenanceLinkLabel) }),
+            ...(body.maintenanceLinkUrl !== undefined && { maintenanceLinkUrl: parseLinkUrl(body.maintenanceLinkUrl) }),
             ...(body.metaPixelId !== undefined && { metaPixelId: parseStr(body.metaPixelId) }),
             ...(body.ga4MeasurementId !== undefined && { ga4MeasurementId: parseStr(body.ga4MeasurementId) }),
             ...(body.naveClientId !== undefined && { naveClientId: parseStr(body.naveClientId) }),

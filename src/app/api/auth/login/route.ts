@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
+import { canSignInDuringMaintenance, MAINTENANCE_LOGIN_ERROR } from '@/lib/maintenance';
 
 export async function POST(request: Request) {
     console.log('Login API hit. DATABASE_URL:', process.env.DATABASE_URL);
@@ -40,6 +41,10 @@ export async function POST(request: Request) {
 
         if (!isPasswordValid) {
             return NextResponse.json({ error: 'Credenciales inválidas' }, { status: 401 });
+        }
+
+        if (!await canSignInDuringMaintenance(user.role)) {
+            return NextResponse.json({ error: MAINTENANCE_LOGIN_ERROR }, { status: 403 });
         }
 
         // Aquí se podría generar un JWT, pero por ahora devolvemos el user

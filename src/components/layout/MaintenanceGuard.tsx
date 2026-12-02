@@ -2,16 +2,20 @@
 
 import { useState, useEffect } from "react";
 import { useAuthStore } from "@/store/useAuthStore";
-import { Loader2, Hammer, Instagram, Facebook, Lock } from "lucide-react";
+import { Hammer, Instagram, Facebook, Lock, ArrowRight } from "lucide-react";
 import Image from "next/image";
 import { TikTokIcon } from "@/components/icons/TikTokIcon";
 import { AuthModal } from "@/components/auth/AuthModal";
+
+type MaintenanceContent = { title: string; message: string; linkLabel: string; linkUrl: string };
 
 export function MaintenanceGuard({ children }: { children: React.ReactNode }) {
     const [isMaintenance, setIsMaintenance] = useState<boolean | null>(null);
     const { user } = useAuthStore();
     const [socials, setSocials] = useState<any>(null);
     const [showLoginModal, setShowLoginModal] = useState(false);
+    const [content, setContent] = useState<MaintenanceContent>({ title: "", message: "", linkLabel: "", linkUrl: "" });
+    const [accessDenied, setAccessDenied] = useState(false);
 
     useEffect(() => {
         const checkMaintenance = async () => {
@@ -19,6 +23,14 @@ export function MaintenanceGuard({ children }: { children: React.ReactNode }) {
                 const res = await fetch("/api/settings");
                 const data = await res.json();
                 setIsMaintenance(data.maintenanceMode || false);
+                // NextAuth sends a refused Google sign-in back here with ?error=AccessDenied
+                setAccessDenied(new URLSearchParams(window.location.search).get("error") === "AccessDenied");
+                setContent({
+                    title: data.maintenanceTitle || "",
+                    message: data.maintenanceMessage || "",
+                    linkLabel: data.maintenanceLinkLabel || "",
+                    linkUrl: data.maintenanceLinkUrl || "",
+                });
                 setSocials({
                     instagram: data.instagramUrl,
                     facebook: data.facebookUrl,
@@ -39,8 +51,8 @@ export function MaintenanceGuard({ children }: { children: React.ReactNode }) {
         return () => window.removeEventListener("settings-updated", handleUpdate);
     }, []);
 
-    // Bypass for Admins or Testers
-    const isAuthorized = user?.role === 'ADMIN' || user?.role === 'TEST';
+    // Only admins get past the maintenance page
+    const isAuthorized = user?.role === 'ADMIN';
 
     if (isMaintenance === null) return children;
 
@@ -72,14 +84,30 @@ export function MaintenanceGuard({ children }: { children: React.ReactNode }) {
                             </div>
                             
                             <div className="space-y-3">
-                                <h1 className="text-3xl md:text-4xl font-light text-white font-montserrat tracking-tight">
-                                    Estamos renovando <br /> 
-                                    <span className="font-bold text-primary italic">tu experiencia Araí</span>
-                                </h1>
-                                <p className="text-white/40 text-[14px] md:text-[16px] leading-relaxed max-w-md mx-auto">
-                                    Estamos realizando mejoras técnicas en nuestra tienda online para ofrecerte lo mejor. Volveremos muy pronto.
+                                {content.title ? (
+                                    <h1 className="text-3xl md:text-4xl font-light text-white font-montserrat tracking-tight">
+                                        {content.title}
+                                    </h1>
+                                ) : (
+                                    <h1 className="text-3xl md:text-4xl font-light text-white font-montserrat tracking-tight">
+                                        Estamos renovando <br />
+                                        <span className="font-bold text-primary italic">tu experiencia Araí</span>
+                                    </h1>
+                                )}
+                                <p className="text-white/40 text-[14px] md:text-[16px] leading-relaxed max-w-md mx-auto whitespace-pre-line">
+                                    {content.message || "Estamos realizando mejoras técnicas en nuestra tienda online para ofrecerte lo mejor. Volveremos muy pronto."}
                                 </p>
                             </div>
+
+                            {content.linkUrl && (
+                                <a
+                                    href={content.linkUrl}
+                                    className="inline-flex items-center gap-2 bg-primary hover:bg-primary-dark text-white px-8 py-4 rounded-2xl text-[13px] font-bold uppercase tracking-widest transition-all hover:-translate-y-0.5 shadow-lg"
+                                >
+                                    {content.linkLabel || "Ir al sitio"}
+                                    <ArrowRight className="h-4 w-4" />
+                                </a>
+                            )}
 
                             <div className="w-16 h-1 bg-primary/20 rounded-full" />
                             
@@ -108,6 +136,11 @@ export function MaintenanceGuard({ children }: { children: React.ReactNode }) {
 
                     {/* Footer & Staff Access */}
                     <div className="animate-in fade-in slide-in-from-bottom-4 duration-1000 delay-500 space-y-6">
+                        {(accessDenied || (user && !isAuthorized)) && (
+                            <p className="text-white/50 text-[12px] max-w-sm mx-auto">
+                                La tienda está en mantenimiento. Por ahora solo pueden ingresar administradores.
+                            </p>
+                        )}
                         <p className="text-white/20 text-[11px] uppercase tracking-widest font-medium">
                             Araí Yerba Mate · Calidad Premium
                         </p>

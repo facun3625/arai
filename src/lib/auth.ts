@@ -2,6 +2,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import GoogleProvider from "next-auth/providers/google";
 import { prisma } from "@/lib/prisma";
+import { canSignInDuringMaintenance } from "@/lib/maintenance";
 import type { NextAuthOptions } from "next-auth";
 
 export const authOptions: NextAuthOptions = {
@@ -14,6 +15,7 @@ export const authOptions: NextAuthOptions = {
                 if (!credentials?.email || !credentials.password) return null;
                 const user = await prisma.user.findUnique({ where: { email: credentials.email } });
                 if (!user?.password || !await bcrypt.compare(credentials.password, user.password)) return null;
+                if (!await canSignInDuringMaintenance(user.role)) return null;
                 return { id: user.id, email: user.email, name: user.name };
             },
         }),
@@ -34,6 +36,9 @@ export const authOptions: NextAuthOptions = {
                 const existingUser = await prisma.user.findUnique({
                     where: { email: user.email }
                 });
+
+                // During maintenance only admins get in, and no new accounts are created.
+                if (!await canSignInDuringMaintenance(existingUser?.role)) return false;
 
                 if (!existingUser) {
                     await prisma.user.create({

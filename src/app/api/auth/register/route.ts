@@ -1,9 +1,14 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
+import { isMaintenanceOn, MAINTENANCE_LOGIN_ERROR } from '@/lib/maintenance';
 
 export async function POST(request: Request) {
     try {
+        if (await isMaintenanceOn()) {
+            return NextResponse.json({ error: MAINTENANCE_LOGIN_ERROR }, { status: 403 });
+        }
+
         const { email, password, name, lastName } = await request.json();
 
         if (!email || !password || !name) {

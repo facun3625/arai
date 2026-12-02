@@ -19,6 +19,10 @@ export default function MarketingPage() {
         pointsEnabled: false,
         pointsRatio: 0.01,
         maintenanceMode: false,
+        maintenanceTitle: "",
+        maintenanceMessage: "",
+        maintenanceLinkLabel: "",
+        maintenanceLinkUrl: "",
         announcementBarEnabled: false,
         announcementBarMessages: [""] as string[]
     });
@@ -147,6 +151,10 @@ export default function MarketingPage() {
                     pointsEnabled: data.pointsEnabled || false,
                     pointsRatio: data.pointsRatio || 0.01,
                     maintenanceMode: data.maintenanceMode || false,
+                    maintenanceTitle: data.maintenanceTitle || "",
+                    maintenanceMessage: data.maintenanceMessage || "",
+                    maintenanceLinkLabel: data.maintenanceLinkLabel || "",
+                    maintenanceLinkUrl: data.maintenanceLinkUrl || "",
                     announcementBarEnabled: data.announcementBarEnabled || false,
                     announcementBarMessages: announcementBarMessages.length > 0 ? announcementBarMessages : [""]
                 });
@@ -555,7 +563,7 @@ export default function MarketingPage() {
                                         <h2 className="text-slate-900 text-lg font-medium tracking-tight mb-1 flex items-center gap-2">
                                             <Monitor className="h-5 w-5 text-red-500" /> Modo Mantenimiento
                                         </h2>
-                                        <p className="text-[12px] text-slate-600 italic">Bloquea el acceso al sitio para todos excepto administradores y testers.</p>
+                                        <p className="text-[12px] text-slate-600 italic">Bloquea el acceso al sitio para todos excepto administradores. Mientras esté activo, solo los administradores pueden iniciar sesión.</p>
                                     </div>
                                     <button
                                         type="button"
@@ -566,6 +574,52 @@ export default function MarketingPage() {
                                     >
                                         {settings.maintenanceMode ? 'ACTIVO (SITIO CERRADO)' : 'DESACTIVADO (SITIO PÚBLICO)'}
                                     </button>
+                                </div>
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="block text-[11px] font-bold uppercase tracking-widest text-slate-600 mb-2">Título</label>
+                                        <input
+                                            type="text"
+                                            value={settings.maintenanceTitle}
+                                            onChange={(e) => setSettings({ ...settings, maintenanceTitle: e.target.value })}
+                                            placeholder="Estamos renovando tu experiencia Araí"
+                                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-[13px] text-slate-900 focus:outline-none focus:border-primary transition-colors"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[11px] font-bold uppercase tracking-widest text-slate-600 mb-2">Texto</label>
+                                        <textarea
+                                            rows={3}
+                                            value={settings.maintenanceMessage}
+                                            onChange={(e) => setSettings({ ...settings, maintenanceMessage: e.target.value })}
+                                            placeholder="Estamos realizando mejoras técnicas en nuestra tienda online para ofrecerte lo mejor. Volveremos muy pronto."
+                                            className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-[13px] text-slate-900 focus:outline-none focus:border-primary transition-colors"
+                                        />
+                                    </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-[11px] font-bold uppercase tracking-widest text-slate-600 mb-2">Texto del botón</label>
+                                            <input
+                                                type="text"
+                                                value={settings.maintenanceLinkLabel}
+                                                onChange={(e) => setSettings({ ...settings, maintenanceLinkLabel: e.target.value })}
+                                                placeholder="Ir al sitio"
+                                                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-[13px] text-slate-900 focus:outline-none focus:border-primary transition-colors"
+                                            />
+                                        </div>
+                                        <div>
+                                            <label className="block text-[11px] font-bold uppercase tracking-widest text-slate-600 mb-2">Link del botón</label>
+                                            <input
+                                                type="text"
+                                                inputMode="url"
+                                                value={settings.maintenanceLinkUrl}
+                                                onChange={(e) => setSettings({ ...settings, maintenanceLinkUrl: e.target.value })}
+                                                placeholder="https://yerbamatearai.com.ar"
+                                                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-[13px] text-slate-900 focus:outline-none focus:border-primary transition-colors"
+                                            />
+                                        </div>
+                                    </div>
+                                    <p className="text-[11px] text-slate-500 italic">Si dejás el título o el texto vacíos se muestra el mensaje por defecto. El botón solo aparece si cargás un link.</p>
                                 </div>
                                 {settings.maintenanceMode && (
                                     <div className="p-4 bg-red-500/5 border border-red-500/10 rounded-2xl animate-in fade-in slide-in-from-top-2 duration-300">

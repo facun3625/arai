@@ -229,6 +229,12 @@ model StoreSettings {
   // Announcement bar (rotating messages above the header)
   announcementBarEnabled  Boolean @default(false)
   announcementBarMessages String? @db.Text
+
+  // Maintenance page (shown to everyone but admins while maintenanceMode is on)
+  maintenanceTitle        String?
+  maintenanceMessage      String? @db.Text
+  maintenanceLinkLabel    String?
+  maintenanceLinkUrl      String?
 }
 
 model Coupon {
