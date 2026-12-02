@@ -14,7 +14,9 @@ import {
     Key,
     CheckCircle2,
     AlertCircle,
-    MoreVertical
+    MoreVertical,
+    FileSpreadsheet,
+    Loader2
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useAuthStore } from "@/store/useAuthStore";
@@ -24,6 +26,34 @@ export default function AdminUsuariosPage() {
     const [isLoading, setIsLoading] = useState(true);
     const { user: currentUser } = useAuthStore();
     const [searchTerm, setSearchTerm] = useState("");
+    const [isExporting, setIsExporting] = useState(false);
+    const [exportError, setExportError] = useState<string | null>(null);
+
+    const handleExport = async () => {
+        setIsExporting(true);
+        setExportError(null);
+        try {
+            const res = await fetch("/api/admin/users/export");
+            if (!res.ok) {
+                setExportError(res.status === 401 || res.status === 403
+                    ? "Tu sesión expiró. Volvé a iniciar sesión para exportar."
+                    : "No se pudo generar el Excel. Probá de nuevo.");
+                return;
+            }
+            const blob = await res.blob();
+            const name = res.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1] ?? "clientes.xlsx";
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = name;
+            link.click();
+            URL.revokeObjectURL(url);
+        } catch {
+            setExportError("No se pudo generar el Excel. Probá de nuevo.");
+        } finally {
+            setIsExporting(false);
+        }
+    };
 
     const fetchUsers = async () => {
         if (!currentUser?.id) return;
@@ -237,6 +267,18 @@ export default function AdminUsuariosPage() {
                     <div className="flex flex-col gap-1">
                         <h1 className="text-2xl font-light text-slate-900 font-montserrat tracking-tight">usuarios</h1>
                         <p className="text-slate-600 text-[11px] uppercase tracking-widest">gestiona los clientes registrados</p>
+                    </div>
+                    <div className="flex flex-col items-end gap-1">
+                        <button
+                            type="button"
+                            onClick={handleExport}
+                            disabled={isExporting || users.length === 0}
+                            className="flex items-center gap-2 px-5 py-3 rounded-2xl bg-primary hover:bg-primary-dark text-white text-[11px] font-bold uppercase tracking-widest transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            {isExporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSpreadsheet className="h-4 w-4" />}
+                            {isExporting ? "Generando..." : "Exportar a Excel"}
+                        </button>
+                        {exportError && <p className="text-[11px] text-red-600">{exportError}</p>}
                     </div>
                 </div>
 
